@@ -22,6 +22,26 @@ export function screenToWorld(
 }
 
 /**
+ * Computes an updated ViewportTransform that zooms around a specific screen-space
+ * focal point (such as the cursor position) so the world point under the cursor
+ * remains stationary after scaling.
+ */
+export function zoomAroundScreenPoint(
+  viewport: ViewportTransform,
+  screenAnchor: Point2D,
+  nextZoomRaw: number
+): ViewportTransform {
+  const nextZoom = clampZoom(nextZoomRaw);
+  const worldBefore = screenToWorld(screenAnchor, viewport);
+
+  return {
+    zoom: nextZoom,
+    x: Number((screenAnchor.x - worldBefore.x * nextZoom).toFixed(2)),
+    y: Number((screenAnchor.y - worldBefore.y * nextZoom).toFixed(2)),
+  };
+}
+
+/**
  * Snaps a 2D coordinate to the nearest grid interval when grid snapping is enabled.
  */
 export function snapToGrid(point: Point2D, gridSize = 16, enabled = true): Point2D {

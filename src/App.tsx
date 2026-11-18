@@ -12,7 +12,7 @@ import {
   wouldCreateCycle,
 } from './store/graphState';
 import { FlowEdge, FlowNode, PendingConnection, Point2D, ViewportTransform } from './types/graph';
-import { clampZoom, screenToWorld, snapToGrid } from './utils/geometry';
+import { screenToWorld, snapToGrid, zoomAroundScreenPoint } from './utils/geometry';
 
 export default function App() {
   const svgRef = useRef<SVGSVGElement | null>(null);
@@ -163,9 +163,14 @@ export default function App() {
 
   const handleWheel = (e: React.WheelEvent<SVGSVGElement>) => {
     e.preventDefault();
+    if (!svgRef.current) return;
+    const rect = svgRef.current.getBoundingClientRect();
+    const cursorScreen: Point2D = {
+      x: e.clientX - rect.left,
+      y: e.clientY - rect.top,
+    };
     const factor = e.deltaY < 0 ? 1.1 : 0.9;
-    const nextZoom = clampZoom(viewport.zoom * factor);
-    setViewport((prev) => ({ ...prev, zoom: nextZoom }));
+    setViewport((prev) => zoomAroundScreenPoint(prev, cursorScreen, prev.zoom * factor));
   };
 
   const handleAddNode = () => {

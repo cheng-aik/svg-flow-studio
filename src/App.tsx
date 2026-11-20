@@ -1,7 +1,8 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { EdgeLayer } from './components/EdgeLayer';
 import { GridBackground } from './components/GridBackground';
 import { InspectorPanel } from './components/InspectorPanel';
+import { Minimap } from './components/Minimap';
 import { NodeCard } from './components/NodeCard';
 import {
   GraphHistoryState,
@@ -211,6 +212,30 @@ export default function App() {
   const selectedNode = nodes.find((n) => n.id === selectedNodeId) ?? null;
   const selectedEdge = edges.find((e) => e.id === selectedEdgeId) ?? null;
 
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
+        e.preventDefault();
+        if (e.shiftKey) {
+          setHistory((h) => redoSnapshot(h));
+        } else {
+          setHistory((h) => undoSnapshot(h));
+        }
+      } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') {
+        e.preventDefault();
+        setHistory((h) => redoSnapshot(h));
+      } else if (e.key === 'Delete' || e.key === 'Backspace') {
+        handleDeleteSelected();
+      } else if (e.key === 'Escape') {
+        setPendingConn(null);
+        setSelectedNodeId(null);
+        setSelectedEdgeId(null);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [selectedNodeId, selectedEdgeId, nodes, edges]);
+
   return (
     <div className="h-screen w-screen flex flex-col bg-slate-950 text-slate-100">
       <header className="h-12 border-b border-slate-800 px-4 flex items-center justify-between bg-slate-900/80">
@@ -296,6 +321,7 @@ export default function App() {
               ))}
             </g>
           </svg>
+          <Minimap nodes={nodes} viewport={viewport} selectedNodeId={selectedNodeId} />
         </div>
 
         <InspectorPanel

@@ -1,5 +1,7 @@
 # SVG Flow Studio
 
+![CI Verification](https://github.com/cheng-aik/svg-flow-studio/actions/workflows/ci.yml/badge.svg)
+
 An interactive **SVG Node-Graph & DAG Workflow Editor** built with **React 18**, **TypeScript**, and raw **SVG 2D Matrix Transforms**. Designed for building, inspecting, and validating data-pipeline topologies without external canvas dependencies.
 
 ## Key Engineering Highlights

@@ -214,6 +214,16 @@ export default function App() {
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      const isEditableInput =
+        target &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.tagName === 'SELECT' ||
+          target.isContentEditable);
+
+      if (isEditableInput) return;
+
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
         e.preventDefault();
         if (e.shiftKey) {
@@ -225,6 +235,7 @@ export default function App() {
         e.preventDefault();
         setHistory((h) => redoSnapshot(h));
       } else if (e.key === 'Delete' || e.key === 'Backspace') {
+        e.preventDefault();
         handleDeleteSelected();
       } else if (e.key === 'Escape') {
         setPendingConn(null);

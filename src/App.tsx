@@ -13,6 +13,8 @@ import {
   wouldCreateCycle,
 } from './store/graphState';
 import { FlowEdge, FlowNode, PendingConnection, Point2D, ViewportTransform } from './types/graph';
+import { computeAutoLayoutNodes } from './utils/autoLayout';
+import { exportStandaloneSvg, serializeGraphToJson } from './utils/exporter';
 import { screenToWorld, snapToGrid, zoomAroundScreenPoint } from './utils/geometry';
 
 export default function App() {
@@ -191,6 +193,34 @@ export default function App() {
     setSelectedNodeId(id);
   };
 
+  const handleAutoLayout = () => {
+    const arranged = computeAutoLayoutNodes(nodes, edges);
+    commitGraph(arranged, edges);
+    setStatusNotice('Applied topological DAG auto-layout');
+  };
+
+  const handleExportSvg = () => {
+    const svgContent = exportStandaloneSvg(history.present);
+    const blob = new Blob([svgContent], { type: 'image/svg+xml' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'flow-topology.svg';
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const handleExportJson = () => {
+    const jsonContent = serializeGraphToJson(history.present);
+    const blob = new Blob([jsonContent], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'flow-schema.json';
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
   const handleDeleteSelected = () => {
     if (selectedNodeId) {
       commitGraph(
@@ -265,6 +295,24 @@ export default function App() {
             className="bg-indigo-600 hover:bg-indigo-500 text-white px-3 py-1.5 rounded font-medium transition-colors"
           >
             + Add Node
+          </button>
+          <button
+            onClick={handleAutoLayout}
+            className="bg-slate-800 hover:bg-slate-700 text-slate-200 px-2.5 py-1.5 rounded transition-colors"
+          >
+            Auto-Layout
+          </button>
+          <button
+            onClick={handleExportSvg}
+            className="bg-slate-800 hover:bg-slate-700 text-sky-300 px-2.5 py-1.5 rounded transition-colors"
+          >
+            Export SVG
+          </button>
+          <button
+            onClick={handleExportJson}
+            className="bg-slate-800 hover:bg-slate-700 text-slate-300 px-2.5 py-1.5 rounded transition-colors"
+          >
+            JSON
           </button>
           <button
             onClick={() => setHistory((h) => undoSnapshot(h))}

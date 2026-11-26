@@ -5,6 +5,7 @@ import {
   snapToGrid,
   zoomAroundScreenPoint,
 } from '../src/utils/geometry';
+import { computeAutoLayoutNodes } from '../src/utils/autoLayout';
 import { INITIAL_GRAPH, wouldCreateCycle } from '../src/store/graphState';
 
 describe('SVG Viewport & Bezier Geometry Math', () => {
@@ -46,5 +47,20 @@ describe('SVG Viewport & Bezier Geometry Math', () => {
     expect(wouldCreateCycle(edges, 'node-sink', 'node-webhook')).toBe(true);
     expect(wouldCreateCycle(edges, 'node-router', 'node-parser')).toBe(true);
     expect(wouldCreateCycle(edges, 'node-webhook', 'node-sink')).toBe(false);
+  });
+
+  it('assigns monotonically increasing X columns across topological DAG levels', () => {
+    const arranged = computeAutoLayoutNodes(INITIAL_GRAPH.nodes, INITIAL_GRAPH.edges);
+    const byId = new Map(arranged.map((n) => [n.id, n]));
+
+    expect(byId.get('node-webhook')!.position.x).toBeLessThan(
+      byId.get('node-parser')!.position.x
+    );
+    expect(byId.get('node-parser')!.position.x).toBeLessThan(
+      byId.get('node-router')!.position.x
+    );
+    expect(byId.get('node-router')!.position.x).toBeLessThan(
+      byId.get('node-sink')!.position.x
+    );
   });
 });

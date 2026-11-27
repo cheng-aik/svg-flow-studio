@@ -103,3 +103,36 @@ export function getPortAnchorPoint(
 
   return { x, y };
 }
+
+/**
+ * Computes a ViewportTransform that centers and fits all nodes within the given
+ * container dimensions with configurable padding.
+ */
+export function computeFitViewTransform(
+  nodes: FlowNode[],
+  containerWidth: number,
+  containerHeight: number,
+  padding = 64
+): ViewportTransform {
+  const minX = Math.min(...nodes.map((n) => n.position.x));
+  const minY = Math.min(...nodes.map((n) => n.position.y));
+  const maxX = Math.max(...nodes.map((n) => n.position.x + n.width));
+  const maxY = Math.max(...nodes.map((n) => n.position.y + n.height));
+
+  const graphWidth = maxX - minX;
+  const graphHeight = maxY - minY;
+
+  const zoomX = (containerWidth - padding * 2) / graphWidth;
+  const zoomY = (containerHeight - padding * 2) / graphHeight;
+  const zoom = clampZoom(Math.min(zoomX, zoomY, 1.25));
+
+  const centerX = minX + graphWidth / 2;
+  const centerY = minY + graphHeight / 2;
+
+  return {
+    zoom,
+    x: Number((containerWidth / 2 - centerX * zoom).toFixed(2)),
+    y: Number((containerHeight / 2 - centerY * zoom).toFixed(2)),
+  };
+}
+

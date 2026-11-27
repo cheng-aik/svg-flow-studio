@@ -15,7 +15,12 @@ import {
 import { FlowEdge, FlowNode, PendingConnection, Point2D, ViewportTransform } from './types/graph';
 import { computeAutoLayoutNodes } from './utils/autoLayout';
 import { exportStandaloneSvg, serializeGraphToJson } from './utils/exporter';
-import { screenToWorld, snapToGrid, zoomAroundScreenPoint } from './utils/geometry';
+import {
+  computeFitViewTransform,
+  screenToWorld,
+  snapToGrid,
+  zoomAroundScreenPoint,
+} from './utils/geometry';
 
 export default function App() {
   const svgRef = useRef<SVGSVGElement | null>(null);
@@ -199,6 +204,14 @@ export default function App() {
     setStatusNotice('Applied topological DAG auto-layout');
   };
 
+  const handleFitView = () => {
+    const rect = svgRef.current?.getBoundingClientRect();
+    const width = rect?.width ?? 960;
+    const height = rect?.height ?? 640;
+    setViewport(computeFitViewTransform(nodes, width, height));
+    setStatusNotice('Centered viewport to graph bounds');
+  };
+
   const handleExportSvg = () => {
     const svgContent = exportStandaloneSvg(history.present);
     const blob = new Blob([svgContent], { type: 'image/svg+xml' });
@@ -301,6 +314,12 @@ export default function App() {
             className="bg-slate-800 hover:bg-slate-700 text-slate-200 px-2.5 py-1.5 rounded transition-colors"
           >
             Auto-Layout
+          </button>
+          <button
+            onClick={handleFitView}
+            className="bg-slate-800 hover:bg-slate-700 text-slate-200 px-2.5 py-1.5 rounded transition-colors"
+          >
+            Fit View
           </button>
           <button
             onClick={handleExportSvg}

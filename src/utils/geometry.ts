@@ -114,13 +114,17 @@ export function computeFitViewTransform(
   containerHeight: number,
   padding = 64
 ): ViewportTransform {
+  if (nodes.length === 0) {
+    return { x: 40, y: 40, zoom: 1 };
+  }
+
   const minX = Math.min(...nodes.map((n) => n.position.x));
   const minY = Math.min(...nodes.map((n) => n.position.y));
   const maxX = Math.max(...nodes.map((n) => n.position.x + n.width));
   const maxY = Math.max(...nodes.map((n) => n.position.y + n.height));
 
-  const graphWidth = maxX - minX;
-  const graphHeight = maxY - minY;
+  const graphWidth = Math.max(1, maxX - minX);
+  const graphHeight = Math.max(1, maxY - minY);
 
   const zoomX = (containerWidth - padding * 2) / graphWidth;
   const zoomY = (containerHeight - padding * 2) / graphHeight;

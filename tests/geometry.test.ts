@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   computeCubicBezierPath,
+  computeFitViewTransform,
   screenToWorld,
   snapToGrid,
   zoomAroundScreenPoint,
@@ -62,5 +63,15 @@ describe('SVG Viewport & Bezier Geometry Math', () => {
     expect(byId.get('node-router')!.position.x).toBeLessThan(
       byId.get('node-sink')!.position.x
     );
+  });
+
+  it('computes centered fit-view viewport transform and handles empty node arrays safely', () => {
+    expect(computeFitViewTransform([], 960, 640)).toEqual({ x: 40, y: 40, zoom: 1 });
+
+    const fit = computeFitViewTransform(INITIAL_GRAPH.nodes, 1280, 720, 64);
+    expect(fit.zoom).toBeGreaterThanOrEqual(0.25);
+    expect(fit.zoom).toBeLessThanOrEqual(1.25);
+    expect(Number.isFinite(fit.x)).toBe(true);
+    expect(Number.isFinite(fit.y)).toBe(true);
   });
 });

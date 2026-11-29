@@ -1,7 +1,7 @@
 {
   "name": "svg-flow-studio",
   "private": false,
-  "version": "0.4.2",
+  "version": "1.0.0",
   "license": "MIT",
   "type": "module",
   "description": "Interactive SVG node-graph and workflow diagram editor with cubic bezier edges, viewport matrix transforms, and deterministic schema verification.",

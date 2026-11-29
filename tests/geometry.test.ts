@@ -7,6 +7,7 @@ import {
   zoomAroundScreenPoint,
 } from '../src/utils/geometry';
 import { computeAutoLayoutNodes } from '../src/utils/autoLayout';
+import { validateGraphSchema } from '../src/utils/exporter';
 import { INITIAL_GRAPH, wouldCreateCycle } from '../src/store/graphState';
 
 describe('SVG Viewport & Bezier Geometry Math', () => {
@@ -73,5 +74,25 @@ describe('SVG Viewport & Bezier Geometry Math', () => {
     expect(fit.zoom).toBeLessThanOrEqual(1.25);
     expect(Number.isFinite(fit.x)).toBe(true);
     expect(Number.isFinite(fit.y)).toBe(true);
+  });
+
+  it('validates imported DAG JSON schemas and rejects dangling edge references', () => {
+    const validRes = validateGraphSchema(INITIAL_GRAPH);
+    expect(validRes.valid).toBe(true);
+
+    const brokenRes = validateGraphSchema({
+      nodes: INITIAL_GRAPH.nodes,
+      edges: [
+        {
+          id: 'bad-edge',
+          sourceNodeId: 'node-webhook',
+          sourcePortId: 'out-payload',
+          targetNodeId: 'non-existent-node',
+          targetPortId: 'in-raw',
+        },
+      ],
+    });
+    expect(brokenRes.valid).toBe(false);
+    expect(brokenRes.error).toContain('unknown node');
   });
 });

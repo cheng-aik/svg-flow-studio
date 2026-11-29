@@ -1,6 +1,58 @@
 import { FlowGraphSnapshot } from '../types/graph';
 import { computeCubicBezierPath, getPortAnchorPoint } from './geometry';
 
+/**
+ * Validates an untrusted JSON payload against the FlowGraphSnapshot schema
+ * before importing it into the editor state.
+ */
+export function validateGraphSchema(payload: unknown): {
+  valid: boolean;
+  error?: string;
+  snapshot?: FlowGraphSnapshot;
+} {
+  if (!payload || typeof payload !== 'object') {
+    return { valid: false, error: 'Root payload must be a JSON object' };
+  }
+
+  const candidate = (payload as Record<string, unknown>).graph ?? payload;
+  if (!candidate || typeof candidate !== 'object') {
+    return { valid: false, error: 'Missing graph container object' };
+  }
+
+  const { nodes, edges } = candidate as Record<string, unknown>;
+  if (!Array.isArray(nodes) || !Array.isArray(edges)) {
+    return { valid: false, error: 'Graph must contain nodes[] and edges[] arrays' };
+  }
+
+  const nodeIds = new Set<string>();
+  for (const n of nodes) {
+    if (!n || typeof n !== 'object' || typeof (n as { id?: unknown }).id !== 'string') {
+      return { valid: false, error: 'Every node must have a string id' };
+    }
+    const pos = (n as { position?: { x?: unknown; y?: unknown } }).position;
+    if (!pos || typeof pos.x !== 'number' || typeof pos.y !== 'number') {
+      return { valid: false, error: `Node ${(n as { id: string }).id} has invalid position` };
+    }
+    nodeIds.add((n as { id: string }).id);
+  }
+
+  for (const e of edges) {
+    if (!e || typeof e !== 'object') {
+      return { valid: false, error: 'Malformed edge entry' };
+    }
+    const src = (e as { sourceNodeId?: unknown }).sourceNodeId;
+    const dst = (e as { targetNodeId?: unknown }).targetNodeId;
+    if (typeof src !== 'string' || typeof dst !== 'string') {
+      return { valid: false, error: 'Edge requires string sourceNodeId and targetNodeId' };
+    }
+    if (!nodeIds.has(src) || !nodeIds.has(dst)) {
+      return { valid: false, error: `Edge references unknown node (${src} -> ${dst})` };
+    }
+  }
+
+  return { valid: true, snapshot: candidate as FlowGraphSnapshot };
+}
+
 export function serializeGraphToJson(snapshot: FlowGraphSnapshot): string {
   return JSON.stringify(
     {
